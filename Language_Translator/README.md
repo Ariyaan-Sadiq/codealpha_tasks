@@ -2,6 +2,8 @@
 
 A small web app: enter text, choose source and target languages, get the translation, then copy it or hear it read aloud.
 
+**🚀 Live Demo:** [https://language-transator.onrender.com](https://language-transator.onrender.com)
+
 ## Run it
 
 Requires Node 18 or newer. No packages to install.
