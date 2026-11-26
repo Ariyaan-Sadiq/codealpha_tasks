@@ -1,0 +1,75 @@
+[
+  {
+    "question": "What are your business hours?",
+    "answer": "We're open Monday to Saturday, 9 AM to 7 PM IST. We're closed on Sundays and public holidays.",
+    "keywords": "open opening close closing time timing schedule working days sunday saturday"
+  },
+  {
+    "question": "How can I contact customer support?",
+    "answer": "You can reach support by email at support@example.com, by phone at +91-00000-00000, or through live chat on our website.",
+    "keywords": "phone call email helpline help agent reach talk human number"
+  },
+  {
+    "question": "How do I track my order?",
+    "answer": "Open 'My Orders' in your account and click 'Track'. You'll also get a tracking link by email and SMS once your order ships.",
+    "keywords": "where package parcel delivery status shipment tracking locate"
+  },
+  {
+    "question": "What is your return policy?",
+    "answer": "You can return most items within 30 days of delivery, as long as they are unused and in original packaging.",
+    "keywords": "return send back exchange replace damaged wrong item"
+  },
+  {
+    "question": "How do I get a refund?",
+    "answer": "Refunds are issued to your original payment method within 5-7 business days after we receive the returned item.",
+    "keywords": "money back reimburse refund credit paid amount"
+  },
+  {
+    "question": "What payment methods do you accept?",
+    "answer": "We accept credit and debit cards, UPI, net banking, popular wallets, and cash on delivery for eligible orders.",
+    "keywords": "pay upi card credit debit cod cash wallet netbanking checkout"
+  },
+  {
+    "question": "How long does shipping take?",
+    "answer": "Standard shipping takes 3-7 business days. Express shipping takes 1-3 business days.",
+    "keywords": "delivery deliver arrive days fast speed dispatch express standard"
+  },
+  {
+    "question": "Do you offer international shipping?",
+    "answer": "Yes, we ship to over 40 countries. Delivery times and charges are shown at checkout.",
+    "keywords": "abroad overseas country countries worldwide global outside"
+  },
+  {
+    "question": "How do I reset my password?",
+    "answer": "Click 'Forgot password' on the login page, enter your email, and follow the reset link we send you.",
+    "keywords": "forgot login locked recover change password"
+  },
+  {
+    "question": "How do I create an account?",
+    "answer": "Click 'Sign up' at the top right, enter your name, email and a password, then verify your email address.",
+    "keywords": "register sign signup join new profile"
+  },
+  {
+    "question": "How do I cancel my order?",
+    "answer": "You can cancel from 'My Orders' before it ships. If it has already shipped, you can refuse delivery or return it.",
+    "keywords": "cancel stop undo remove order"
+  },
+  {
+    "question": "Do you have a warranty on products?",
+    "answer": "Yes, all electronics carry a 1-year manufacturer warranty. Keep your invoice as proof of purchase.",
+    "keywords": "guarantee repair defect broken electronics"
+  },
+  {
+    "question": "Are there any discounts or coupon codes?",
+    "answer": "Subscribe to our newsletter for a welcome coupon, and check the Offers page for current deals.",
+    "keywords": "coupon promo offer deal sale voucher code discount cheaper"
+  },
+  {
+    "question": "Hi hello hey",
+    "answer": "Hello! 👋 I'm the FAQ assistant. Ask me about orders, shipping, returns, payments or your account."
+  },
+  {
+    "question": "Thanks thank you bye",
+    "answer": "You're welcome! Let me know if there's anything else I can help with."
+  }
+]
