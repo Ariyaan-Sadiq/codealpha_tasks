@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: translator
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      # Set these in the Render dashboard (sync: false keeps them out of the repo).
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: AZURE_TRANSLATOR_KEY
+        sync: false
+      - key: AZURE_TRANSLATOR_REGION
+        sync: false
+      - key: RATE_LIMIT_PER_MIN
+        value: "20"

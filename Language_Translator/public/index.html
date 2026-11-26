@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language Translator</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --ink:#1c2333; --muted:#6b7385; --line:#dfe3ec; --accent:#3b5bdb; --accent-d:#2f49b3; --err:#c92a2a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151d; --card:#1b1f2b; --ink:#e8eaf1; --muted:#97a0b5; --line:#2c3244; --accent:#6c8cff; --accent-d:#8aa2ff; --err:#ff8787; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:960px; margin:0 auto; padding:32px 16px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .bar { display:flex; gap:8px; align-items:center; padding:12px; border-bottom:1px solid var(--line); }
+  .bar select { flex:1; min-width:0; }
+  select, button { font:inherit; color:inherit; }
+  select { padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+  .swap { flex:none; width:40px; height:40px; border:1px solid var(--line); background:var(--bg); border-radius:50%; cursor:pointer; font-size:1.1rem; }
+  .swap:hover { border-color:var(--accent); }
+  .panes { display:grid; grid-template-columns:1fr 1fr; }
+  .pane { display:flex; flex-direction:column; min-height:260px; }
+  .pane + .pane { border-left:1px solid var(--line); }
+  textarea, .out { flex:1; width:100%; padding:16px; border:0; resize:none; background:transparent; color:var(--ink); font:inherit; font-size:1.1rem; outline:none; }
+  .out { white-space:pre-wrap; overflow-wrap:anywhere; min-height:180px; }
+  .out.placeholder { color:var(--muted); }
+  .out.error { color:var(--err); }
+  .foot { display:flex; align-items:center; gap:8px; padding:8px 12px; border-top:1px solid var(--line); min-height:52px; }
+  .count { color:var(--muted); font-size:.85rem; margin-right:auto; }
+  .ghost { border:1px solid var(--line); background:transparent; padding:7px 12px; border-radius:8px; cursor:pointer; }
+  .ghost:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .ghost:disabled { opacity:.4; cursor:default; }
+  .primary { background:var(--accent); color:#fff; border:0; padding:10px 22px; border-radius:8px; cursor:pointer; font-weight:600; }
+  .primary:hover:not(:disabled) { background:var(--accent-d); }
+  .primary:disabled { opacity:.6; cursor:wait; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:12px; text-align:center; }
+  @media (max-width:640px) {
+    .panes { grid-template-columns:1fr; }
+    .pane + .pane { border-left:0; border-top:1px solid var(--line); }
+    .bar { flex-wrap:wrap; } .bar select { flex:1 1 40%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Language Translator</h1>
+  <p class="sub">Type or paste text, pick languages, and translate.</p>
+
+  <div class="card">
+    <div class="bar">
+      <select id="source" aria-label="Source language"></select>
+      <button class="swap" id="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+      <select id="target" aria-label="Target language"></select>
+    </div>
+    <div class="panes">
+      <div class="pane">
+        <textarea id="input" placeholder="Enter text to translate…" maxlength="5000" aria-label="Text to translate"></textarea>
+        <div class="foot">
+          <span class="count" id="count">0 / 5000</span>
+          <button class="ghost" id="speakIn" disabled title="Listen to the original">🔊 Listen</button>
+          <button class="primary" id="go">Translate</button>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="out placeholder" id="output" aria-live="polite">Translation will appear here</div>
+        <div class="foot">
+          <span class="count" id="detected"></span>
+          <button class="ghost" id="speakOut" disabled title="Listen to the translation">🔊 Listen</button>
+          <button class="ghost" id="copy" disabled>Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="meta" id="meta"></p>
+</main>
+
+<script>
+const LANGS = {
+  af:"Afrikaans", ar:"Arabic", bn:"Bengali", bg:"Bulgarian", ca:"Catalan", "zh-CN":"Chinese (Simplified)", "zh-TW":"Chinese (Traditional)",
+  hr:"Croatian", cs:"Czech", da:"Danish", nl:"Dutch", en:"English", et:"Estonian", fi:"Finnish", fr:"French", de:"German",
+  el:"Greek", gu:"Gujarati", he:"Hebrew", hi:"Hindi", hu:"Hungarian", id:"Indonesian", it:"Italian", ja:"Japanese",
+  kn:"Kannada", ko:"Korean", lv:"Latvian", lt:"Lithuanian", ml:"Malayalam", mr:"Marathi", ms:"Malay", ne:"Nepali",
+  no:"Norwegian", fa:"Persian", pl:"Polish", pt:"Portuguese", pa:"Punjabi", ro:"Romanian", ru:"Russian", sk:"Slovak",
+  es:"Spanish", sw:"Swahili", sv:"Swedish", ta:"Tamil", te:"Telugu", th:"Thai", tr:"Turkish", uk:"Ukrainian", ur:"Urdu", vi:"Vietnamese"
+};
+const $ = (id) => document.getElementById(id);
+const src = $("source"), tgt = $("target"), input = $("input"), output = $("output");
+let lastTranslation = "", lastTarget = "", lastSource = "";
+
+function fill(sel, withAuto) {
+  if (withAuto) sel.add(new Option("Detect language", "auto"));
+  for (const [code, name] of Object.entries(LANGS)) sel.add(new Option(name, code));
+}
+fill(src, true); fill(tgt, false);
+src.value = "auto"; tgt.value = "es";
+
+input.addEventListener("input", () => {
+  $("count").textContent = input.value.length + " / 5000";
+  $("speakIn").disabled = !input.value.trim() || !("speechSynthesis" in window);
+});
+input.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) translate(); });
+
+function show(text, cls) {
+  output.textContent = text;
+  output.className = "out" + (cls ? " " + cls : "");
+}
+
+async function translate() {
+  const text = input.value.trim();
+  if (!text) { show("Enter some text first.", "error"); return; }
+  const btn = $("go");
+  btn.disabled = true; btn.textContent = "Translating…";
+  $("copy").disabled = $("speakOut").disabled = true;
+  try {
+    const r = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, source: src.value, target: tgt.value })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Translation failed");
+    lastTranslation = j.translatedText; lastTarget = tgt.value;
+    lastSource = src.value === "auto" ? (j.detectedSource || "") : src.value;
+    show(lastTranslation);
+    $("detected").textContent = src.value === "auto" && j.detectedSource
+      ? "Detected: " + (LANGS[j.detectedSource] || LANGS[j.detectedSource.split("-")[0]] || j.detectedSource) : "";
+    $("copy").disabled = false;
+    $("speakOut").disabled = !("speechSynthesis" in window);
+  } catch (e) {
+    show(e.message === "Failed to fetch" ? "Can't reach the translation server. Is it running?" : e.message, "error");
+  } finally {
+    btn.disabled = false; btn.textContent = "Translate";
+  }
+}
+$("go").addEventListener("click", translate);
+
+$("swap").addEventListener("click", () => {
+  const s = src.value === "auto" ? (lastSource || "en") : src.value;
+  src.value = tgt.value; tgt.value = s;
+  if (lastTranslation) { input.value = lastTranslation; input.dispatchEvent(new Event("input")); show("Translation will appear here", "placeholder"); lastTranslation = ""; $("copy").disabled = $("speakOut").disabled = true; $("detected").textContent = ""; }
+});
+
+$("copy").addEventListener("click", async () => {
+  const b = $("copy");
+  try {
+    await navigator.clipboard.writeText(lastTranslation);
+  } catch {
+    const r = document.createRange(); r.selectNodeContents(output);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    document.execCommand("copy");
+  }
+  b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = "Copy"), 1500);
+});
+
+function speak(text, lang) {
+  if (!("speechSynthesis" in window) || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  speechSynthesis.speak(u);
+}
+$("speakOut").addEventListener("click", () => speak(lastTranslation, lastTarget));
+$("speakIn").addEventListener("click", () => speak(input.value, src.value === "auto" ? (lastSource || "") : src.value));
+
+fetch("/api/info").then(r => r.json()).then(j => {
+  const n = { google:"Google Cloud Translation", azure:"Microsoft Translator", mymemory:"MyMemory (free tier, 500 character limit)" };
+  $("meta").textContent = "Powered by " + (n[j.provider] || j.provider) + " · Ctrl/Cmd+Enter to translate";
+}).catch(() => {});
+</script>
+</body>
+</html>
