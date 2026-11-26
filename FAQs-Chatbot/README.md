@@ -3,6 +3,8 @@
 Preprocesses text (tokenize, lowercase, stopword removal, stemming), matches the user's
 message to the closest FAQ with TF-IDF + cosine similarity, and shows the answer in a chat UI.
 
+**Live Demo:** [https://codealpha-tasks-a5ia.onrender.com/](https://codealpha-tasks-a5ia.onrender.com/)
+
 ## Run locally
     pip install -r requirements.txt
     python app.py            # http://127.0.0.1:5000
